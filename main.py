@@ -1,17 +1,16 @@
 import sys
 from sys import argv
 
-import pyautogui
+from src.window import start, position, SafetyStop
 from src.logging import log
-from src.controls import maximize_lotro, minimize_lotro
-
 from src.agent import cook_ingredient, farm_fields, process_crops, vip_cook_ingredient, vip_farm_fields, vip_process_crops
 from tests.tests import run_tests
 
 
 def setup():
     profile = input('What profile would you like to use? 1 or 2')
-    profile_data = None
+    if profile not in ('1', '2'):
+        sys.exit('Invalid profile.')
 
     if profile == '1':
         with open('src/profiles/1.py', 'r') as f:
@@ -27,9 +26,9 @@ def setup():
 def register_coordinates():
     rect_name = input('What rectangle are these coordinates for?\n').upper()
     input('Position your mouse at the TOP LEFT of the rectangle. Press \'ENTER\' to continue...\n')
-    x1, y1 = pyautogui.position()
-    input('Position your mouse at the BOTTOM LEFT of the rectangle. Press \'ENTER\' to continue...\n')
-    x2, y2 = pyautogui.position()
+    x1, y1 = position()
+    input('Position your mouse at the BOTTOM RIGHT of the rectangle. Press \'ENTER\' to continue...\n')
+    x2, y2 = position()
 
     x = x1
     y = y1
@@ -130,10 +129,14 @@ def main():
     total = try_find_total_arg(args)
     batch_size = try_find_batch_size_arg(args)
 
-    maximize_lotro()
+    if total <= 0 or (batch_size is not None and batch_size <= 0):
+        sys.exit('Counts must be positive.')
+    start()
     action(vip, total, batch_size)
-    minimize_lotro()
-    
+
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except SafetyStop as error:
+        sys.exit(f"Stopped: {error}")

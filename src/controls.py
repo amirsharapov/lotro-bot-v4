@@ -1,14 +1,8 @@
 import math
 from random import Random
-from time import sleep
+from src.window import target, sleep
 from src.logging import log
 from src.constants import *
-import pydirectinput
-import pyautogui
-import win32gui
-import win32con
-
-
 random = Random()
 
 """Random controls
@@ -54,14 +48,7 @@ def random_delay(delay: float = None) -> float:
 
 def click_rect(rect, delay: bool = True):
     x, y = random_coords(rect)
-    duration = random_time()
-
-    click_coords(x, y, duration, delay)
-
-
-def click_coords(x, y, duration, delay: bool = True):
-    pyautogui.moveTo(x, y, duration)
-    pydirectinput.click()
+    target().click(x, y)
     log('Clicked coordinates: ({}, {})'.format(x, y))
     if delay:
         random_delay()
@@ -72,19 +59,20 @@ def click_coords(x, y, duration, delay: bool = True):
 
 
 def press(key, delay: bool = True):
-    pydirectinput.press(key)
+    target().down(key)
+    target().up(key)
     if delay:
         random_delay()
 
 
 def keyUp(key, delay: bool = True):
-    pydirectinput.keyUp(key)
+    target().up(key)
     if delay:
         random_delay()
 
 
 def keyDown(key, delay: bool = True):
-    pydirectinput.keyDown(key)
+    target().down(key)
     if delay:
         random_delay()
 
@@ -100,33 +88,6 @@ def hotkey(keys: list[str], delay: bool = True):
 
     if delay:
         random_delay()
-
-
-"""System controls
-"""
-
-
-def get_lotro_hwnd():
-    return win32gui.FindWindow(None, LOTRO_WINDOW_NAME)
-
-
-def minimize_lotro():
-    try:
-        hwnd = get_lotro_hwnd()
-        win32gui.ShowWindow(hwnd, win32con.SW_FORCEMINIMIZE)
-    except:
-        switch_apps()
-    random_delay()
-
-
-def maximize_lotro():
-    try:
-        hwnd = get_lotro_hwnd()
-        win32gui.SetForegroundWindow(hwnd)
-        win32gui.ShowWindow(hwnd, win32con.SW_SHOWMAXIMIZED)
-    except:
-        switch_apps()
-    random_delay()
 
 
 """Character controls
@@ -221,17 +182,3 @@ def click_repair_all_button(delay: bool = True):
 def click_quantity_increment_arrow(delay: bool = True):
     log('Clicking quantity increment arrow')
     click_rect(QUANTITY_INCREMENT_ARROW, delay)
-
-
-"""Util controls
-"""
-
-
-def switch_apps(delay: bool=True):
-    keyDown('alt', False)
-    press('tab', False)
-    keyUp('alt', False)
-    
-    if delay:
-        t = random_time(100, 50)
-        random_delay(t)

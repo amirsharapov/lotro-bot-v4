@@ -1,4 +1,4 @@
-from time import gmtime, sleep, time, strftime
+from time import gmtime, time, strftime
 from src.logging import log
 from src.controls import *
 from src.constants import *
@@ -29,7 +29,8 @@ def cook_ingredient(total: int, batch_size: int):
 
     for _ in range(batches):
         make_batch_all(batch_size, COOKING_INGREDIENT_INDUCTION)
-    make_batch_all(leftover, COOKING_INGREDIENT_INDUCTION)
+    if leftover:
+        make_batch_all(leftover, COOKING_INGREDIENT_INDUCTION)
 
 
 def process_crops(total: int, batch_size: int):
@@ -42,7 +43,8 @@ def process_crops(total: int, batch_size: int):
 
     for _ in range(batches):
         make_batch_all(batch_size, COOKING_INGREDIENT_INDUCTION)
-    make_batch_all(leftover, COOKING_INGREDIENT_INDUCTION)
+    if leftover:
+        make_batch_all(leftover, COOKING_INGREDIENT_INDUCTION)
 
 
 def farm_fields(total: int, batch_size: int):
@@ -59,7 +61,8 @@ def farm_fields(total: int, batch_size: int):
 
     for _ in range(batches):
         farm_batch(batch_size)
-    farm_batch(leftover)
+    if leftover:
+        farm_batch(leftover)
 
 
 def farm_batch(batch_size: int):
@@ -71,13 +74,11 @@ def farm_batch(batch_size: int):
         click_make_button()
         log('Planting crop in batch: ({} / {})'.format(i, batch_size))
 
-        switch_apps()
 
         delay = random_time(PLANTING_CROP_INDUCTION * 1000 + 400, 200)
         log('Random delay for planting crops: {}'.format(delay))
         random_delay(delay)
 
-        switch_apps()
 
         select_nearest_item(False)
         delay = random_time(50, 25)
@@ -87,13 +88,11 @@ def farm_batch(batch_size: int):
         use_selection(False)
         log('Harvesting crop in batch: ({} / {})'.format(i, batch_size))
 
-        switch_apps()
 
         delay = random_time(HARVESTING_CROP_INDUCTION * 1000 + 200, 200)
         log('Random delay for harvesting crops: {}'.format(delay))
         random_delay(delay)
 
-        switch_apps()
 
         current_time = time()
         time_elapsed = gmtime(current_time - time_started)
@@ -122,11 +121,9 @@ def farm_batch(batch_size: int):
 
 def make_batch_all(batch_size: int, induction: int):
     click_make_all_button()
-    switch_apps()
     for i in range(1, batch_size + 1):
         sleep(induction)
         log('Another one: {}'.format(i))
-    switch_apps()
     jump()
     click_repair_all_button()
 
@@ -150,7 +147,8 @@ def vip_cook_ingredient(total: int, batch_size: int):
 
     for i in range(1, batches + 1):
         vip_make_batch(batch_size, i)
-    vip_make_batch(leftovers, 'Leftovers')
+    if leftovers:
+        vip_make_batch(leftovers, 'Leftovers')
 
 
 def vip_process_crops(total: int, batch_size: int):
@@ -162,20 +160,18 @@ def vip_process_crops(total: int, batch_size: int):
 
     for i in range(1, batches + 1):
         vip_make_batch(batch_size, i)
-    vip_make_batch(leftovers, 'Leftovers')
+    if leftovers:
+        vip_make_batch(leftovers, 'Leftovers')
 
 
 def vip_make_batch(size: int, batch: int):
 
     click_make_all_button()
-    minimize_lotro()
 
     for j in range(1, size + 1):
         log('Making item: (BATCH: {} - ITEM: {})'.format(batch, j))
         sleep(1.03)
     sleep(10)
-
-    maximize_lotro()
 
 
 def vip_farm_fields(total: int, batch_size: int):
@@ -187,7 +183,8 @@ def vip_farm_fields(total: int, batch_size: int):
         log('Farming VIP batch: Batch: {}...'.format(i))
         vip_farm_batch(i, batch_size)
     log('Farming VIP Leftover batch...')
-    vip_farm_batch(i, leftover_batch_size)
+    if leftover_batch_size:
+        vip_farm_batch(batches + 1, leftover_batch_size)
 
 
 def vip_farm_batch(batch: int, batch_size: int):
@@ -201,11 +198,9 @@ def vip_farm_batch(batch: int, batch_size: int):
     click_make_button()
     
     log('Planting batch: {}'.format(batch))
-    minimize_lotro()
 
     random_delay(t)
 
-    maximize_lotro()
 
     for _ in range(batch_size):
         select_next_item()
@@ -213,9 +208,5 @@ def vip_farm_batch(batch: int, batch_size: int):
     
     log('Harvesting batch: {}'.format(batch))
 
-    minimize_lotro()
 
     random_delay(random_time(batch_size * 1250))
-
-
-    maximize_lotro()

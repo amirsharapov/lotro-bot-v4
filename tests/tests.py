@@ -1,43 +1,15 @@
-from src.constants import *
-from src.controls import *
-from src.exceptions import *
-import pyautogui
+"""Read-only coordinate check. Does not move the cursor or post messages."""
+from src import constants
+from src.window import start, target
 
 
 def run_tests():
-    print('Testing buttons...')
-
-    interaction_rects = [
-        MAKE_ALL_BUTTON,
-        REPAIR_ALL_BUTTON,
-        REPAIR_TAB
-    ]
-
-    for rect in interaction_rects:
-        test = [k for k, v in globals().items() if v == rect][0]
-        print('Test: {}'.format(test))
-        test_rect(rect, test)
-    
-    print('Testing complete! Have fun automating!')
-
-
-def test_rect(rect: tuple[int], test: str):
-    x, y, w, h = rect
-
-    print('Testing x, y')
-    pyautogui.moveTo(x, y, duration=random_time())
-    assert_passing(test)
-
-    print('Testing x + w, y + h')
-    pyautogui.moveTo(x + w, y + h)
-    assert_passing(test)
-
-
-def assert_passing(test: str):
-    x: str = input('Does this pass the test - {}? (y / n)\n'.format(test))
-    if x.lower() == 'n':
-        handle_failed_test()
-
-
-def handle_failed_test():
-    raise TestFailedException()
+    start()
+    for name in ('MAKE_BUTTON', 'MAKE_ALL_BUTTON', 'REPAIR_TAB', 'REPAIR_ALL_BUTTON',
+                 'BROWSE_THE_SHOP_RECT', 'QUANTITY_INCREMENT_ARROW'):
+        x, y, width, height = getattr(constants, name)
+        for px in (x, x + width):
+            for py in (y, y + height):
+                target().point(px, py)
+        print(name, 'corners inside the game window')
+    print('Button locations and game input support are unverified.')

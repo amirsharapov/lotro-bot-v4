@@ -45,7 +45,7 @@ TIMESTAMP_FORMAT = r'%H_%M_%S_%f'
 
 """Logging"""
 DEFAULT_LOG_LEVEL = 'INFO'
-DEFAULT_LOG_DIRECTORY = 'C:/lotro-bot-logs'
+DEFAULT_LOG_DIRECTORY = 'logs'
 
 """System"""
 LOTRO_WINDOW_NAME = 'The Lord of the Rings Online™'
